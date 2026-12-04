@@ -412,12 +412,26 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
       return Array.from(new Set(matches.map((email) => email.trim().toLowerCase())));
     };
 
-    const toAddresses = splitAddresses(to);
-    const ccAddresses = splitAddresses(cc);
-    const bccAddresses = splitAddresses(bcc);
+    // Mobile keyboards (autocorrect/IME) can leave the last typed text in the
+    // field without React state catching up, so also read the live field value.
+    const liveValue = (fieldId: string, stateValue: string) => {
+      const el = document.getElementById(fieldId) as HTMLInputElement | null;
+      return [stateValue, el?.value || ""].join(",");
+    };
+    const toAddresses = splitAddresses(liveValue("to", to));
+    const ccAddresses = splitAddresses(liveValue("cc", cc));
+    const bccAddresses = splitAddresses(liveValue("bcc", bcc));
 
-    if (toAddresses.length === 0 || !subject.trim() || !plain.trim()) {
-      toast({ title: "Missing fields", description: "Please enter at least one valid receiver, a subject, and a message", variant: "destructive" });
+    if (toAddresses.length === 0) {
+      toast({ title: "Receiver missing", description: "Enter a full receiver address, like name@example.com.", variant: "destructive" });
+      return;
+    }
+    if (!subject.trim()) {
+      toast({ title: "Subject missing", description: "Please add a subject.", variant: "destructive" });
+      return;
+    }
+    if (!plain.trim()) {
+      toast({ title: "Message missing", description: "Please write a message.", variant: "destructive" });
       return;
     }
 
