@@ -210,9 +210,6 @@ const Docs = () => {
               <Link to="/developers" className="block px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50">
                 Developer Console
               </Link>
-              <Link to="/status" className="block px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50">
-                API Status
-              </Link>
               <Link to="/changelog" className="block px-3 py-2 rounded-md text-muted-foreground hover:text-foreground hover:bg-accent/50">
                 Changelog
               </Link>

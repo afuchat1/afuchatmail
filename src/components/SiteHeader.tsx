@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { Activity, Building2, Code2, FileClock, FileText, LifeBuoy, Lock, Menu, Shield, Sparkles, Tags, Users } from "lucide-react";
+import { Building2, Code2, FileClock, FileText, LifeBuoy, Lock, Menu, Shield, Sparkles, Tags, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   NavigationMenu,
@@ -41,7 +41,6 @@ const navGroups = [
       { label: "About", description: "Mission and values", path: "/about", icon: Building2 },
       { label: "Contact", description: "Support and inquiries", path: "/contact", icon: LifeBuoy },
       { label: "Help Center", description: "Guides and support", path: "/help", icon: LifeBuoy },
-      { label: "Status", description: "System availability", path: "/status", icon: Activity },
       { label: "Changelog", description: "Product updates", path: "/changelog", icon: FileClock },
       { label: "Privacy", description: "How data is handled", path: "/privacy", icon: Lock },
       { label: "Terms", description: "Service policies", path: "/terms", icon: FileText },

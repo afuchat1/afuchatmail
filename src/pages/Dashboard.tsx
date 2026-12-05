@@ -15,7 +15,6 @@ import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { BottomTabBar, TabId } from "@/components/BottomTabBar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { StatusDot } from "@/components/StatusDot";
 
 
 interface EmailAddress {
@@ -615,7 +614,6 @@ const Dashboard = () => {
                 <span className="text-sm text-muted-foreground">Search mail…</span>
               </div>
 
-              <StatusDot />
 
               <Button
                 variant="ghost"
@@ -720,7 +718,6 @@ const Dashboard = () => {
                 </button>
               )}
             </div>
-            <StatusDot />
             <Button
               variant="outline"
               className="h-10 rounded-md font-semibold text-sm shadow-none flex-shrink-0 border-border"

@@ -343,7 +343,7 @@ const Index = () => {
             <div>
               <p className="text-[10px] font-semibold text-white/25 uppercase tracking-widest mb-4">Legal</p>
               <div className="space-y-2.5">
-                {[["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Status", "/status"], ["Changelog", "/changelog"]].map(([label, path]) => (
+                {[["Privacy Policy", "/privacy"], ["Terms of Service", "/terms"], ["Changelog", "/changelog"]].map(([label, path]) => (
                   <button key={path} onClick={() => navigate(path)} className="block text-sm text-white/45 hover:text-white transition-colors">{label}</button>
                 ))}
                 <a href="mailto:support@afuchat.com" className="block text-sm text-white/45 hover:text-white transition-colors">Support</a>

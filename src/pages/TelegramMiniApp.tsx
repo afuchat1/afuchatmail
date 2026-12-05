@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import "./TelegramMiniApp.css";
+import { EmailBodyFrame } from "@/components/EmailBodyFrame";
 import { SUPABASE_FUNCTIONS_URL } from "@/integrations/supabase/config";
 const APP_URL = "https://email.afuchat.com";
 
@@ -324,10 +325,7 @@ function EmailView({ email, onBack, onStar, onDelete, onReply }: {
       </div>
 
       <div className="tg-ev-body">
-        {email.body_html
-          ? <div dangerouslySetInnerHTML={{ __html: email.body_html }} />
-          : <pre>{email.body_text || "(No content)"}</pre>
-        }
+        <EmailBodyFrame html={email.body_html} text={email.body_text || "(No content)"} />
       </div>
     </div>
   );

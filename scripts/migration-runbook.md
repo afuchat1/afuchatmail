@@ -120,7 +120,6 @@ Functions to deploy:
 - `skypay-checkout-session`
 - `skypay-confirm-payment`
 - `skypay-webhook`
-- `status-probe`
 - `telegram-bot`
 - `telegram-miniapp-api`
 - `telegram-miniapp-auth`

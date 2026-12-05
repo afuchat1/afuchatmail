@@ -23,8 +23,7 @@ declare
     'email_templates','user_settings','user_roles',
     'oauth_applications','oauth_authorization_codes','oauth_tokens',
     'subscriptions','payment_transactions','telegram_links',
-    'push_subscriptions','admin_audit_log','password_reset_tokens',
-    'status_latest','status_daily','status_incidents'
+    'push_subscriptions','admin_audit_log','password_reset_tokens'
   ];
   v_schema text;
   v_table  text;

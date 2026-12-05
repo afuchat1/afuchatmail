@@ -39,9 +39,6 @@ const PLAN: { table: string; chunk: number; order: string }[] = [
   { table: "push_subscriptions", chunk: 200, order: "created_at" },
   { table: "admin_audit_log", chunk: 500, order: "created_at" },
   { table: "password_reset_tokens", chunk: 200, order: "created_at" },
-  { table: "status_latest", chunk: 200, order: "checked_at" },
-  { table: "status_daily", chunk: 1000, order: "day" },
-  { table: "status_incidents", chunk: 1500, order: "created_at" },
 ];
 
 function json(body: unknown, status = 200) {

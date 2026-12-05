@@ -133,10 +133,6 @@ const ROUTES: Record<string, SeoEntry> = {
     title: "Terms of Service — AfuChat Mail",
     description: "The terms that govern your use of AfuChat Mail accounts, addresses, domains and API access.",
   },
-  "/status": {
-    title: "System Status — AfuChat Mail",
-    description: "Live availability and response times for AfuChat Mail delivery, inbound mail, authentication and the API.",
-  },
   "/changelog": {
     title: "Changelog — AfuChat Mail",
     description: "New features, improvements and fixes shipped to AfuChat Mail, newest first.",

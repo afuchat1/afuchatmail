@@ -472,7 +472,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
         onSnooze={onBack}
       />
 
-      <div className="flex-1 overflow-y-auto px-3 sm:px-8 py-4 sm:py-6 scroll-smooth-ios">
+      <div className="flex-1 min-w-0 overflow-y-auto px-3 sm:px-8 py-4 sm:py-6 scroll-smooth-ios">
         <h1 className="text-lg sm:text-2xl font-semibold mb-3 sm:mb-6 leading-snug break-words">{email.subject}</h1>
 
         {/* Thread conversation view */}
@@ -491,7 +491,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
               <div
                 key={threadEmail.id}
                 className={cn(
-                  "transition-all bg-card",
+                  "transition-all bg-card min-w-0 max-w-full",
                   isOnlyEmail
                     ? ""
                     : cn("border rounded", isExpanded ? "shadow-md" : "shadow-xs cursor-pointer")
@@ -674,7 +674,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                 {isExpanded && (
                   <div className={cn(isOnlyEmail ? "" : "px-3 sm:px-4 pb-3 sm:pb-4")}>
                     {!isOnlyEmail && <div className="border-t mb-3 sm:mb-4" />}
-                    <div className="email-body mb-4">
+                    <div className="email-body mb-4 min-w-0 max-w-full">
                       <EmailBodyFrame
                         html={threadEmail.body_html}
                         text={threadEmail.body_text}

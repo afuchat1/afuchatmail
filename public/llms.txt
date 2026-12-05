@@ -14,7 +14,6 @@ AfuChat Mail is an ad-free email client and mail host. People sign up for an @af
 - [Contact](/contact): Support, billing, and partnership contacts.
 - [Help Center](/help): Guides for addresses, aliases, custom domains, and recovery email.
 - [Security](/security): How mailboxes and data are protected.
-- [Status](/status): Live availability of delivery, inbound mail, auth, and the API.
 
 ## Developers
 

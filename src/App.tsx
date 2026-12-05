@@ -26,7 +26,6 @@ const Docs = lazy(() => import("@/pages/Docs"));
 const Pricing = lazy(() => import("@/pages/Pricing"));
 const Solutions = lazy(() => import("@/pages/Solutions"));
 const HelpCenter = lazy(() => import("@/pages/HelpCenter"));
-const Status = lazy(() => import("@/pages/Status"));
 const Changelog = lazy(() => import("@/pages/Changelog"));
 const Admin = lazy(() => import("@/pages/Admin"));
 const TelegramMiniApp = lazy(() => import("@/pages/TelegramMiniApp"));
@@ -124,7 +123,6 @@ const App = () => (
               <Route path="/pricing" element={<Pricing />} />
               <Route path="/solutions" element={<Solutions />} />
               <Route path="/help" element={<HelpCenter />} />
-              <Route path="/status" element={<Status />} />
               <Route path="/changelog" element={<Changelog />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/telegram" element={<TelegramMiniApp />} />
