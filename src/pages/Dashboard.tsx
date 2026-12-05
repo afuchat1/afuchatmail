@@ -588,7 +588,7 @@ const Dashboard = () => {
       )}
 
       {/* ── MOBILE / TABLET LAYOUT (< lg = < 1024px) ── */}
-      <div className="lg:hidden flex-1 flex flex-col overflow-hidden pb-14">
+      <div className="lg:hidden flex-1 flex flex-col overflow-hidden pb-14 pb-tab-bar">
 
         {/* Mail Tab */}
         {activeTab === "mail" && (
@@ -686,7 +686,7 @@ const Dashboard = () => {
         )}
 
         {/* Bottom Tab Bar */}
-        <BottomTabBar activeTab={activeTab} onTabChange={handleTabChange} unreadCount={unreadCount} />
+        {!selectedEmail && <BottomTabBar activeTab={activeTab} onTabChange={handleTabChange} unreadCount={unreadCount} />}
       </div>
 
       {/* ── DESKTOP LAYOUT (>= lg = >= 1024px) ── */}

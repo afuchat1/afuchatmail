@@ -435,7 +435,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   return (
     <div className="flex flex-col h-full min-w-0">
       <div className="border-b px-2 sm:px-3 py-2 flex items-center justify-between gap-2 bg-card sticky top-0 z-10">
-        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-xl h-9 w-9 shrink-0">
+        <Button variant="ghost" size="icon" onClick={onBack} className="rounded-xl h-9 w-9 shrink-0" aria-label="Back to inbox">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div className="flex gap-0.5 sm:gap-1">
@@ -447,7 +447,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
               <Button variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={toggleStar} aria-label="Star">
                 <Star className={`h-4 w-4 ${email.is_starred ? "fill-yellow-500 text-yellow-500" : ""}`} />
               </Button>
-              <Button variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={() => onReply()} aria-label="Reply">
+              <Button variant="ghost" size="icon" className="hidden lg:inline-flex rounded-xl h-9 w-9" onClick={() => onReply()} aria-label="Reply">
                 <Reply className="h-4 w-4" />
               </Button>
             </>
@@ -736,7 +736,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                             ))}
                           </div>
                         )}
-                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                        <div className="hidden lg:flex lg:flex-wrap gap-2">
                           <Button
                             variant="outline"
                             className="rounded-full h-10 sm:h-9 sm:px-5 sm:w-auto"
@@ -779,6 +779,21 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
           })}
         </div>
       </div>
+      <nav aria-label="Email actions" className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+        <div className="flex h-14 max-w-lg mx-auto">
+          <Button variant="ghost" className="flex-1 h-full rounded-none gap-2 text-primary font-semibold" onClick={() => onReply()}>
+            <Reply className="h-5 w-5" />
+            Reply
+          </Button>
+          <Button variant="ghost" className="flex-1 h-full rounded-none gap-2 font-semibold" onClick={() => {
+            const message = threadEmails[threadEmails.length - 1] || email;
+            onReply(`\n\n---------- Forwarded message ----------\nFrom: ${message.from_address}\nDate: ${format(new Date(message.sent_at || message.received_at), "PPpp")}\nSubject: ${message.subject}\nTo: ${message.to_addresses?.join(", ") || ""}\n\n${message.body_text || ""}`);
+          }}>
+            <ArrowRight className="h-5 w-5" />
+            Forward
+          </Button>
+        </div>
+      </nav>
     </div>
   );
 };
