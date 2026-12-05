@@ -24,6 +24,19 @@ test("sender and message use both supported send contracts", () => {
   assert.equal(request.from, "sender@afuchat.com");
   assert.equal(request.html, "<p>Hello</p>");
   assert.equal(request.text, "Hello");
+  assert.equal(request.body, "<p>Hello</p>");
+});
+
+test("the connected service receives its required fromEmail sender field", () => {
+  const request = buildEmailSendRequest(fields);
+  assert.equal(request.fromEmail, "sender@afuchat.com");
+  assert.equal(request.fromEmail, request.from_address);
+  assert.equal(request.fromEmail, request.from);
+});
+
+test("the connected service receives message content in its required body field", () => {
+  assert.equal(buildEmailSendRequest(fields).body, "<p>Hello</p>");
+  assert.equal(buildEmailSendRequest({ ...fields, body_html: "" }).body, "Hello");
 });
 
 test("copy and blind-copy recipients are preserved", () => {

@@ -39,11 +39,13 @@ export function buildEmailSendRequest(fields: EmailSendFields) {
   return {
     ...fields,
     from: fields.from_address,
+    fromEmail: fields.from_address,
     to: fields.to_addresses,
     cc: fields.cc_addresses,
     bcc: fields.bcc_addresses,
     html: fields.body_html,
     text: fields.body_text,
+    body: fields.body_html || fields.body_text,
     replyTo: fields.reply_to,
   };
 }

@@ -286,7 +286,9 @@ async function handleSend(chatId: number, text: string) {
     headers: { "Content-Type": "application/json", "Authorization": `Bearer ${SUPABASE_SERVICE_ROLE_KEY}` },
     body: JSON.stringify({
       from: fromAddr.full_email, to: [to], subject,
+      fromEmail: fromAddr.full_email,
       html: `<p>${escapeHtml(body).replace(/\n/g, "<br>")}</p>`,
+      body: `<p>${escapeHtml(body).replace(/\n/g, "<br>")}</p>`,
       text: body, user_id: link.user_id, email_address_id: fromAddr.id, folder_id: sentFolder?.id,
     }),
   });

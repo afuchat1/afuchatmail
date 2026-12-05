@@ -100,7 +100,9 @@ serve(async (req: Request) => {
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}` },
         body: JSON.stringify({
           from: fromAddr.full_email, to: Array.isArray(to) ? to : [to], subject,
+          fromEmail: fromAddr.full_email,
           html: html || `<p>${(text || "").replace(/\n/g, "<br>")}</p>`,
+          body: html || `<p>${(text || "").replace(/\n/g, "<br>")}</p>`,
           text: text || "", user_id, email_address_id: fromAddr.id, folder_id: sentFolder?.id,
         }),
       });
