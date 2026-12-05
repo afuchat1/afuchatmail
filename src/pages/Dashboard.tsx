@@ -69,7 +69,7 @@ const Dashboard = () => {
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [composerInitialBody, setComposerInitialBody] = useState<string | undefined>(undefined);
-  const [replyTarget, setReplyTarget] = useState<{ id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null } | null>(null);
+  const [replyTarget, setReplyTarget] = useState<{ id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null; body_html?: string; body_text?: string; sent_at?: string; received_at?: string; created_at?: string } | null>(null);
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -476,6 +476,11 @@ const Dashboard = () => {
       from_address: target.from_address,
       subject: target.subject,
       reply_to: target.reply_to,
+      body_html: target.body_html,
+      body_text: target.body_text,
+      sent_at: target.sent_at,
+      received_at: target.received_at,
+      created_at: target.created_at,
     } : null);
     setComposerInitialBody(initialBody);
     setShowComposer(true);
@@ -786,6 +791,10 @@ const Dashboard = () => {
             subject: replyTarget.subject,
             threadId: replyTarget.thread_id || replyTarget.id,
             originalEmailId: replyTarget.id,
+            quotedFrom: replyTarget.from_address,
+            quotedBodyHtml: replyTarget.body_html,
+            quotedBodyText: replyTarget.body_text,
+            quotedDate: replyTarget.sent_at || replyTarget.received_at || replyTarget.created_at,
           } : selectedEmail ? {
             to: selectedEmail.from_address,
             subject: selectedEmail.subject,
