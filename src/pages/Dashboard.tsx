@@ -37,6 +37,7 @@ interface Email {
   sent_at: string;
   received_at: string;
   thread_id: string | null;
+  reply_to?: string | null;
 }
 
 interface ActiveSubscription {
