@@ -11,7 +11,6 @@ import { EmailList } from "@/components/EmailList";
 import { EmailViewer } from "@/components/EmailViewer";
 import { EmailComposer } from "@/components/EmailComposer";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { BottomTabBar, TabId } from "@/components/BottomTabBar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -805,7 +804,6 @@ const Dashboard = () => {
         />
       )}
 
-      <PWAInstallPrompt />
     </div>
   );
 };
