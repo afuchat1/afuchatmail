@@ -108,12 +108,12 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   const [showSnoozeDialog, setShowSnoozeDialog] = useState(false);
   const [expandedEmails, setExpandedEmails] = useState<Set<string>>(new Set([email.id]));
 
-  // Always auto-expand the LATEST message in the thread (not the one the
-  // user clicked from the list, and not any previously expanded message).
+  // Show every message in a conversation expanded by default so the entire
+  // thread reads as one continuous document. Individual messages remain
+  // collapsible by the user.
   useEffect(() => {
     if (threadEmails.length === 0) return;
-    const latest = threadEmails[threadEmails.length - 1];
-    setExpandedEmails(new Set([latest.id]));
+    setExpandedEmails(new Set(threadEmails.map((message) => message.id)));
   }, [threadEmails]);
   const [isTrashFolder, setIsTrashFolder] = useState(false);
   const [senderAvatars, setSenderAvatars] = useState<Record<string, string>>({});
@@ -433,7 +433,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   };
 
   return (
-    <div className="flex flex-col h-full min-w-0">
+    <div className="flex flex-col h-full min-h-0 min-w-0">
       <div className="border-b px-2 sm:px-3 py-2 flex items-center justify-between gap-2 bg-card sticky top-0 z-10">
         <Button variant="ghost" size="icon" onClick={onBack} className="rounded-xl h-9 w-9 shrink-0" aria-label="Back to inbox">
           <ArrowLeft className="h-4 w-4" />
@@ -472,7 +472,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
         onSnooze={onBack}
       />
 
-      <div className="flex-1 min-w-0 overflow-y-auto px-3 sm:px-8 py-4 pb-24 sm:py-6 sm:pb-24 lg:pb-6 scroll-smooth-ios">
+      <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-y-contain px-3 sm:px-8 py-4 pb-24 sm:py-6 sm:pb-24 lg:pb-6 scroll-smooth-ios">
         <h1 className="text-lg sm:text-2xl font-semibold mb-3 sm:mb-6 leading-snug break-words">{email.subject}</h1>
 
         {/* Thread conversation view */}
