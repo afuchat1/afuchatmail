@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, Reply, Star, Trash2, Download, Paperclip, FileTe
 import { format, formatDistanceToNow } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SnoozeDialog } from "./SnoozeDialog";
 import { useAIEmailAssist } from "@/hooks/useAIEmailAssist";
@@ -103,8 +103,9 @@ const initialFor = (name: string, email: string) =>
 
 export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   const { toast } = useToast();
-  const [threadEmails, setThreadEmails] = useState<Email[]>([]);
+  const [threadEmails, setThreadEmails] = useState<Email[]>([normalizeEmail(email)]);
   const [loadingThread, setLoadingThread] = useState(false);
+  const threadRequestRef = useRef(0);
   const [showSnoozeDialog, setShowSnoozeDialog] = useState(false);
   const [expandedEmails, setExpandedEmails] = useState<Set<string>>(new Set([email.id]));
 
@@ -172,16 +173,13 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   }, [threadEmails]);
 
   useEffect(() => {
-    if (!email.is_read) {
-      markAsRead();
-    }
-    if (email.thread_id) {
-      fetchThreadEmails();
-    } else {
-      setThreadEmails([normalizeEmail(email)]);
-    }
+    // Render the selected message immediately while the full conversation loads.
+    setThreadEmails([normalizeEmail(email)]);
+    if (!email.is_read) markAsRead();
+    fetchThreadEmails();
     checkIfTrashFolder();
-  }, [email.id]);
+    return () => { threadRequestRef.current += 1; };
+  }, [email.id, email.thread_id]);
 
   const checkIfTrashFolder = async () => {
     if (!email.folder_id) {
@@ -206,31 +204,29 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
   };
 
   const fetchThreadEmails = async () => {
-    if (!email.thread_id) return;
-    
+    const requestId = ++threadRequestRef.current;
     setLoadingThread(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
+      if (!user || requestId !== threadRequestRef.current) return;
 
-      const { data, error } = await supabase
-        .from("emails")
-        .select("*")
-        .eq("user_id", user.id)
-        .eq("thread_id", email.thread_id)
-        .order("created_at", { ascending: true });
+      let query = supabase.from("emails").select("*").eq("user_id", user.id);
+      if (email.thread_id) {
+        query = query.eq("thread_id", email.thread_id).order("created_at", { ascending: true });
+      } else {
+        query = query.eq("id", email.id);
+      }
 
+      const { data, error } = await query;
       if (error) throw error;
-      
-      // Cast attachments to proper type
+      if (requestId !== threadRequestRef.current) return;
       const typedEmails = ((data || []) as unknown as Email[]).map(normalizeEmail);
-      
       setThreadEmails(typedEmails.length > 0 ? typedEmails : [normalizeEmail(email)]);
     } catch (error: any) {
       console.error("Error fetching thread:", error);
-      setThreadEmails([normalizeEmail(email)]);
+      if (requestId === threadRequestRef.current) setThreadEmails([normalizeEmail(email)]);
     } finally {
-      setLoadingThread(false);
+      if (requestId === threadRequestRef.current) setLoadingThread(false);
     }
   };
 
