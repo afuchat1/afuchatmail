@@ -75,7 +75,7 @@ const htmlToPlainText = (html: string): string => {
   try {
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
-    return (tmp.textContent || tmp.innerText || "").trim();
+    return (tmp.innerText || tmp.textContent || "").trim();
   } catch {
     return html.replace(/<[^>]+>/g, "").trim();
   }
@@ -103,7 +103,7 @@ const buildReplyQuote = (replyTo?: EmailComposerProps["replyTo"]): string => {
   const displayName = rawFrom.includes("<") ? rawFrom.slice(0, rawFrom.indexOf("<")).replace(/["']/g, "").trim() : "";
   const sender = displayName || "Undefined";
   const source = replyTo.quotedBodyHtml ? htmlToPlainText(replyTo.quotedBodyHtml) : (replyTo.quotedBodyText || "");
-  const quotedLines = (source.trim() || "").split(/\\r?\\n/).map((line) => `&gt; ${escapeHtml(line)}`).join("<br>");
+  const quotedLines = (source.trim() || "").split(/\r?\n/).map((line) => `&gt; ${escapeHtml(line)}`).join("<br>");
   const header = `---- on ${formatReplyDate(replyTo.quotedDate)} **&quot;${escapeHtml(sender)}&quot;&lt;${escapeHtml(address)}&gt;** wrote ----`;
   return `<br><br><div>${header}<br>${quotedLines}</div>`;
 };
