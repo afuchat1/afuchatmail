@@ -68,6 +68,7 @@ const Dashboard = () => {
   const [workspaceError, setWorkspaceError] = useState<string | null>(null);
   const [showComposer, setShowComposer] = useState(false);
   const [composerInitialBody, setComposerInitialBody] = useState<string | undefined>(undefined);
+  const [replyTarget, setReplyTarget] = useState<{ id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null } | null>(null);
   const [selectedFolder, setSelectedFolder] = useState<string | null>(null);
   const [selectedEmail, setSelectedEmail] = useState<Email | null>(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -466,16 +467,30 @@ const Dashboard = () => {
     setSelectedEmail(null);
   }, []);
 
-  const handleReply = useCallback((initialBody?: string) => {
+  const handleReply = useCallback((initialBody?: string, targetEmail?: { id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null }) => {
+    const target = targetEmail || selectedEmail;
+    setReplyTarget(target ? {
+      id: target.id,
+      thread_id: target.thread_id || selectedEmail?.thread_id || target.id,
+      from_address: target.from_address,
+      subject: target.subject,
+      reply_to: target.reply_to,
+    } : null);
     setComposerInitialBody(initialBody);
     setShowComposer(true);
-  }, []);
+  }, [selectedEmail]);
 
   const handleComposerClose = useCallback(() => {
     setShowComposer(false);
     setComposerInitialBody(undefined);
+    // The send endpoint assigns the original message's ID as the thread ID
+    // when it starts a new thread. Refresh the open viewer against that ID.
+    if (replyTarget && selectedEmail) {
+      setSelectedEmail({ ...selectedEmail, thread_id: replyTarget.thread_id || replyTarget.id });
+    }
+    setReplyTarget(null);
     setRefreshTrigger(p => p + 1);
-  }, []);
+  }, [replyTarget, selectedEmail]);
 
   if (initializing) {
     return (
@@ -765,10 +780,15 @@ const Dashboard = () => {
               : emailAddresses.find(e => e.id === selectedEmailAddressId)?.full_email
           }
           onClose={handleComposerClose}
-          replyTo={selectedEmail ? {
+          replyTo={replyTarget ? {
+            to: replyTarget.reply_to || replyTarget.from_address,
+            subject: replyTarget.subject,
+            threadId: replyTarget.thread_id || replyTarget.id,
+            originalEmailId: replyTarget.id,
+          } : selectedEmail ? {
             to: selectedEmail.from_address,
             subject: selectedEmail.subject,
-            threadId: selectedEmail.thread_id || undefined,
+            threadId: selectedEmail.thread_id || selectedEmail.id,
             originalEmailId: selectedEmail.id,
           } : undefined}
           initialBody={composerInitialBody}
