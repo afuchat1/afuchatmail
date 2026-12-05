@@ -51,21 +51,26 @@ export default defineConfig(() => ({
         clientsClaim: true,
         navigateFallbackDenylist: [/^\/~oauth/],
         runtimeCaching: [
+          // Never cache Supabase/API responses: mailbox data must always be
+          // validated against the live server when the app is online.
+          // Vite's hashed build assets are immutable, so CacheFirst avoids
+          // waiting on the network for every app reload.
           {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/functions\/v1\/.*/i,
-            handler: 'NetworkFirst',
+            urlPattern: ({ url }) =>
+              url.origin === self.location.origin &&
+              /^\/assets\/.+\.(?:js|css)$/.test(url.pathname),
+            handler: "CacheFirst",
             options: {
-              cacheName: 'api-cache',
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
-              networkTimeoutSeconds: 5,
+              cacheName: "afumail-versioned-assets",
+              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
           {
-            urlPattern: /\.(js|css|png|jpg|jpeg|svg|gif|woff2?)$/i,
-            handler: 'NetworkFirst',
+            urlPattern: /\.(?:woff2?|ttf|otf)$/i,
+            handler: "CacheFirst",
             options: {
-              cacheName: 'static-assets-v2',
-              expiration: { maxEntries: 100, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              cacheName: "afumail-fonts",
+              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],
