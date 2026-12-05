@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { buildEmailSendRequest } from "@/lib/email-send-request";
+import { buildEmailSendRequest, getInitialSender, resolveOwnedSender } from "@/lib/email-send-request";
 
 interface EmailComposerProps {
   fromAddress?: string;
@@ -93,6 +93,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
   const [userEmails, setUserEmails] = useState<Array<{ id: string; full_email: string; is_primary: boolean; is_alias: boolean; alias_for_id?: string | null }>>([]);
   const [senderSearch, setSenderSearch] = useState("");
   const [showSenderDropdown, setShowSenderDropdown] = useState(true);
+  const senderEditedRef = useRef(false);
   const [to, setTo] = useState(replyTo?.to || "");
   const [cc, setCc] = useState("");
   const [bcc, setBcc] = useState("");
@@ -289,6 +290,10 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
       if (error) return;
       if (data && data.length > 0) {
         setUserEmails(data);
+        if (!senderEditedRef.current) {
+          setFromAddress(getInitialSender(propFromAddress, data));
+          setShowSenderDropdown(false);
+        }
       }
     } catch (error) { /* silent */ }
   };
@@ -397,6 +402,12 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
   };
 
   const handleSend = async () => {
+    const senderAddress = resolveOwnedSender(fromAddress || senderSearch, userEmails);
+    if (!senderAddress) {
+      toast({ title: "Sender missing", description: "Choose one of your email addresses in the From field.", variant: "destructive" });
+      document.getElementById("from")?.focus();
+      return;
+    }
     const plain = htmlToPlainText(body);
     const extractEmail = (s: string) => {
       const m = s.match(/<([^>]+)>/);
@@ -447,7 +458,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
 
       const { data, error } = await supabase.functions.invoke("send-email", {
         body: buildEmailSendRequest({
-          from_address: fromAddress,
+          from_address: senderAddress,
           to_addresses: toAddresses,
           cc_addresses: ccAddresses,
           bcc_addresses: bccAddresses,
@@ -562,6 +573,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
                 id="from"
                 value={showSenderDropdown ? senderSearch : fromAddress}
                 onChange={(e) => {
+                  senderEditedRef.current = true;
                   setSenderSearch(e.target.value);
                   setShowSenderDropdown(true);
                   setFromAddress("");
@@ -581,6 +593,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
                         key={email.id}
                         type="button"
                         onClick={() => {
+                          senderEditedRef.current = true;
                           setFromAddress(email.full_email);
                           setSenderSearch("");
                           setShowSenderDropdown(false);
