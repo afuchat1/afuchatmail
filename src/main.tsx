@@ -3,36 +3,32 @@ import App from "./App.tsx";
 import "./index.css";
 
 /**
- * Recover automatically when a stale PWA/service-worker cache references
- * a JavaScript chunk that no longer exists in the current deployment.
- *
- * This runs before React mounts so chunk-load failures can be handled globally.
- * A sessionStorage guard prevents an infinite reload loop.
+ * Remove service workers and CacheStorage left by older PWA versions.
+ * AfuMail now runs as a regular online web app.
  */
-const CHUNK_RECOVERY_KEY = "afumail-chunk-recovery";
-
-const recoverFromChunkLoadError = async () => {
-  if (sessionStorage.getItem(CHUNK_RECOVERY_KEY) === "1") {
-    sessionStorage.removeItem(CHUNK_RECOVERY_KEY);
-    return;
-  }
-
-  sessionStorage.setItem(CHUNK_RECOVERY_KEY, "1");
-
+const removeLegacyPwa = async () => {
   try {
-    if ("serviceWorker" in navigator) {
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(registrations.map((registration) => registration.unregister()));
-    }
+    const registrations = "serviceWorker" in navigator
+      ? await navigator.serviceWorker.getRegistrations()
+      : [];
+    const cacheKeys = "caches" in window ? await caches.keys() : [];
+    const hadLegacyPwa = registrations.length > 0 || cacheKeys.length > 0;
 
-    if ("caches" in window) {
-      const cacheKeys = await caches.keys();
-      await Promise.all(cacheKeys.map((key) => caches.delete(key)));
+    await Promise.all(registrations.map((registration) => registration.unregister()));
+    await Promise.all(cacheKeys.map((key) => caches.delete(key)));
+
+    if (hadLegacyPwa && sessionStorage.getItem("afumail-pwa-cleanup-reloaded") !== "1") {
+      sessionStorage.setItem("afumail-pwa-cleanup-reloaded", "1");
+      window.location.reload();
+      return;
     }
-  } finally {
-    window.location.reload();
+    sessionStorage.removeItem("afumail-pwa-cleanup-reloaded");
+  } catch (error) {
+    console.warn("Could not fully clear legacy PWA storage:", error);
   }
 };
+
+await removeLegacyPwa();
 
 window.addEventListener("error", (event) => {
   const target = event.target as HTMLScriptElement | null;
