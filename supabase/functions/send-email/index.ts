@@ -303,29 +303,30 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Sent folder:", sentFolder);
     console.log("Email address:", emailAddress);
 
-    // Determine thread_id for threading
+    // Replies must join the exact original message's conversation. Resolve
+    // the canonical thread from that row even when the client already supplied
+    // a thread_id; never let a stale/mismatched client value split the thread.
     let finalThreadId = emailData.thread_id;
-    
-    // If this is a reply (has in_reply_to) but no thread_id, fetch the original email
-    if (emailData.in_reply_to && !finalThreadId) {
-      const { data: originalEmail } = await supabaseAdmin
+    if (emailData.in_reply_to) {
+      const { data: originalEmail, error: originalLookupError } = await supabaseAdmin
         .from("emails")
         .select("id, thread_id")
         .eq("id", emailData.in_reply_to)
         .eq("user_id", user.id)
-        .single();
-      
-      if (originalEmail) {
-        // Use existing thread_id or create new one from original email's id
-        finalThreadId = originalEmail.thread_id || originalEmail.id;
-        
-        // If original email doesn't have thread_id, update it
-        if (!originalEmail.thread_id) {
-          await supabaseAdmin
-            .from("emails")
-            .update({ thread_id: finalThreadId })
-            .eq("id", originalEmail.id);
-        }
+        .maybeSingle();
+
+      if (originalLookupError || !originalEmail) {
+        throw new Error("The email you're replying to could not be found in your mailbox. Refresh the conversation and try again.");
+      }
+
+      finalThreadId = originalEmail.thread_id || emailData.thread_id || originalEmail.id;
+      if (!originalEmail.thread_id) {
+        const { error: threadUpdateError } = await supabaseAdmin
+          .from("emails")
+          .update({ thread_id: finalThreadId })
+          .eq("id", originalEmail.id)
+          .eq("user_id", user.id);
+        if (threadUpdateError) throw new Error(`Could not attach the original email to its conversation: ${threadUpdateError.message}`);
       }
     }
 
