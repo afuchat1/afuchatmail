@@ -69,6 +69,8 @@ const normalizeAttachments = (attachments: unknown): Attachment[] => {
 
 const normalizeEmail = (value: Email): Email => ({
   ...value,
+  body_html: value.body_html || "",
+  body_text: value.body_text || "",
   attachments: normalizeAttachments(value.attachments),
 });
 
