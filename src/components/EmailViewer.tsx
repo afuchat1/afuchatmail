@@ -40,7 +40,7 @@ interface Email {
 interface EmailViewerProps {
   email: Email;
   onBack: () => void;
-  onReply: (initialBody?: string) => void;
+  onReply: (initialBody?: string, targetEmail?: Email) => void;
 }
 
 const normalizeAttachments = (attachments: unknown): Attachment[] => {
@@ -447,7 +447,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
               <Button variant="ghost" size="icon" className="rounded-xl h-9 w-9" onClick={toggleStar} aria-label="Star">
                 <Star className={`h-4 w-4 ${email.is_starred ? "fill-yellow-500 text-yellow-500" : ""}`} />
               </Button>
-              <Button variant="ghost" size="icon" className="hidden lg:inline-flex rounded-xl h-9 w-9" onClick={() => onReply()} aria-label="Reply">
+              <Button variant="ghost" size="icon" className="hidden lg:inline-flex rounded-xl h-9 w-9" onClick={() => onReply(undefined, email)} aria-label="Reply">
                 <Reply className="h-4 w-4" />
               </Button>
             </>
@@ -728,7 +728,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                             {smartReplies.map((reply, i) => (
                               <button
                                 key={i}
-                                onClick={() => onReply(reply)}
+                                onClick={() => onReply(reply, threadEmail)}
                                 className="text-sm px-3.5 py-2 rounded-full bg-accent text-accent-foreground hover:bg-primary/10 transition-colors font-medium"
                               >
                                 {reply.length > 60 ? reply.slice(0, 57) + "..." : reply}
@@ -740,7 +740,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                           <Button
                             variant="outline"
                             className="rounded-full h-10 sm:h-9 sm:px-5 sm:w-auto"
-                            onClick={() => onReply()}
+                            onClick={() => onReply(undefined, threadEmail)}
                           >
                             <Reply className="h-4 w-4 mr-2" />
                             Reply
@@ -748,7 +748,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                           <Button
                             variant="outline"
                             className="rounded-full h-10 sm:h-9 sm:px-5 sm:w-auto"
-                            onClick={() => onReply(`\n\n---------- Forwarded message ----------\nFrom: ${threadEmail.from_address}\nDate: ${format(sentDate, "PPpp")}\nSubject: ${threadEmail.subject}\nTo: ${threadEmail.to_addresses?.join(", ") || ""}\n\n${threadEmail.body_text || ""}`)}
+                            onClick={() => onReply(`\n\n---------- Forwarded message ----------\nFrom: ${threadEmail.from_address}\nDate: ${format(sentDate, "PPpp")}\nSubject: ${threadEmail.subject}\nTo: ${threadEmail.to_addresses?.join(", ") || ""}\n\n${threadEmail.body_text || ""}`, threadEmail)}
                           >
                             <ArrowRight className="h-4 w-4 mr-2" />
                             Forward
@@ -777,13 +777,13 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
             {aiLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             <span>Smart Reply</span>
           </Button>
-          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-primary font-semibold" onClick={() => onReply()}>
+          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-primary font-semibold" onClick={() => onReply(undefined, threadEmails[threadEmails.length - 1] || email)}>
             <Reply className="h-5 w-5" />
             <span>Reply</span>
           </Button>
           <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs font-semibold" onClick={() => {
             const message = threadEmails[threadEmails.length - 1] || email;
-            onReply(`\n\n---------- Forwarded message ----------\nFrom: ${message.from_address}\nDate: ${format(new Date(message.sent_at || message.received_at), "PPpp")}\nSubject: ${message.subject}\nTo: ${message.to_addresses?.join(", ") || ""}\n\n${message.body_text || ""}`);
+            onReply(`\n\n---------- Forwarded message ----------\nFrom: ${message.from_address}\nDate: ${format(new Date(message.sent_at || message.received_at), "PPpp")}\nSubject: ${message.subject}\nTo: ${message.to_addresses?.join(", ") || ""}\n\n${message.body_text || ""}`, message);
           }}>
             <ArrowRight className="h-5 w-5" />
             <span>Forward</span>
