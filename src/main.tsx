@@ -28,7 +28,7 @@ const removeLegacyPwa = async () => {
   }
 };
 
-await removeLegacyPwa();
+void removeLegacyPwa();
 
 window.addEventListener("error", (event) => {
   const target = event.target as HTMLScriptElement | null;
