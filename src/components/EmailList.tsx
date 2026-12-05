@@ -247,7 +247,7 @@ export const EmailList = ({ folderId, emailAddressId, onEmailSelect, refreshTrig
 
       if (error) throw error;
       
-      let filteredEmails = data || [];
+      let filteredEmails = (data || []) as unknown as Email[];
 
       // Cache ALL fetched emails for offline use (before search filter)
       if (data && data.length > 0) {
