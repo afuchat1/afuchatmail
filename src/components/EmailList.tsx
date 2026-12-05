@@ -200,7 +200,7 @@ export const EmailList = ({ folderId, emailAddressId, onEmailSelect, refreshTrig
 
       let query = supabase
         .from("emails")
-        .select("*")
+        .select("id,user_id,folder_id,email_address_id,original_folder_id,from_address,to_addresses,cc_addresses,bcc_addresses,reply_to,subject,body_text,is_read,is_starred,is_important,snoozed_until,sent_at,received_at,thread_id,created_at")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
 
