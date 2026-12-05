@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { buildEmailSendRequest } from "@/lib/email-send-request";
 
 interface EmailComposerProps {
   fromAddress?: string;
@@ -445,7 +446,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
       const attachmentData = attachments.map(att => ({ name: att.name, size: att.size, path: att.path }));
 
       const { data, error } = await supabase.functions.invoke("send-email", {
-        body: {
+        body: buildEmailSendRequest({
           from_address: fromAddress,
           to_addresses: toAddresses,
           cc_addresses: ccAddresses,
@@ -458,7 +459,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
           thread_id: replyTo?.threadId || undefined,
           in_reply_to: replyTo?.originalEmailId || undefined,
           scheduled_at: scheduledAt || undefined,
-        },
+        }),
       });
 
       if (error) {
