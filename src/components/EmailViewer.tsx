@@ -727,7 +727,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                               <button
                                 key={i}
                                 onClick={() => onReply(reply, threadEmail)}
-                                className="text-sm px-3.5 py-2 rounded-full bg-accent text-accent-foreground hover:bg-primary/10 transition-colors font-medium"
+                                className="text-sm px-3.5 py-2 rounded-full border border-border bg-background text-foreground hover:bg-accent transition-colors font-medium"
                               >
                                 {reply.length > 60 ? reply.slice(0, 57) + "..." : reply}
                               </button>
@@ -762,9 +762,9 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
           })}
         </div>
       </div>
-      <nav aria-label="Email actions" className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
-        <div className="flex h-16 max-w-lg mx-auto">
-          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-muted-foreground font-semibold" onClick={() => {
+      <nav aria-label="Email actions" className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+        <div className="flex h-14 max-w-lg mx-auto gap-2">
+          <Button variant="outline" className="flex-1 h-full min-w-0 rounded-xl border border-border bg-background flex-col gap-1 text-xs text-muted-foreground font-semibold shadow-none hover:bg-accent" onClick={() => {
             const message = threadEmails[threadEmails.length - 1] || email;
             getSmartReplies(
               message.body_text || message.body_html || "",
@@ -775,11 +775,11 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
             {aiLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
             <span>Smart Reply</span>
           </Button>
-          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-primary font-semibold" onClick={() => onReply(undefined, threadEmails[threadEmails.length - 1] || email)}>
+          <Button variant="outline" className="flex-1 h-full min-w-0 rounded-xl border border-primary/40 bg-background flex-col gap-1 text-xs text-primary font-semibold shadow-none hover:bg-primary/5" onClick={() => onReply(undefined, threadEmails[threadEmails.length - 1] || email)}>
             <Reply className="h-5 w-5" />
             <span>Reply</span>
           </Button>
-          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs font-semibold" onClick={() => {
+          <Button variant="outline" className="flex-1 h-full min-w-0 rounded-xl border border-border bg-background flex-col gap-1 text-xs font-semibold shadow-none hover:bg-accent" onClick={() => {
             const message = threadEmails[threadEmails.length - 1] || email;
             onReply(`\n\n---------- Forwarded message ----------\nFrom: ${message.from_address}\nDate: ${format(new Date(message.sent_at || message.received_at), "PPpp")}\nSubject: ${message.subject}\nTo: ${message.to_addresses?.join(", ") || ""}\n\n${message.body_text || ""}`, message);
           }}>
