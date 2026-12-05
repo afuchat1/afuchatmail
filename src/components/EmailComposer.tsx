@@ -38,6 +38,10 @@ interface EmailComposerProps {
     subject: string;
     threadId?: string;
     originalEmailId?: string;
+    quotedFrom?: string;
+    quotedBodyHtml?: string;
+    quotedBodyText?: string;
+    quotedDate?: string;
   };
   initialBody?: string;
 }
@@ -77,6 +81,32 @@ const htmlToPlainText = (html: string): string => {
   }
 };
 
+const formatReplyDate = (value?: string): string => {
+  const date = value ? new Date(value) : new Date();
+  if (Number.isNaN(date.getTime())) return new Date().toString();
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    weekday: "short", day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value || "";
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  const zone = `${sign}${String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0")}${String(Math.abs(offset) % 60).padStart(2, "0")}`;
+  return `${get("weekday")}, ${get("day")} ${get("month")} ${get("year")} ${get("hour")}:${get("minute")}:${get("second")} ${zone}`;
+};
+
+const buildReplyQuote = (replyTo?: EmailComposerProps["replyTo"]): string => {
+  if (!replyTo?.originalEmailId) return "";
+  const rawFrom = replyTo.quotedFrom || replyTo.to;
+  const match = rawFrom.match(/<([^>]+)>/);
+  const address = (match?.[1] || rawFrom).trim();
+  const displayName = rawFrom.includes("<") ? rawFrom.slice(0, rawFrom.indexOf("<")).replace(/["']/g, "").trim() : "";
+  const sender = displayName || "Undefined";
+  const source = replyTo.quotedBodyHtml ? htmlToPlainText(replyTo.quotedBodyHtml) : (replyTo.quotedBodyText || "");
+  const quotedLines = (source.trim() || "").split(/\\r?\\n/).map((line) => `&gt; ${escapeHtml(line)}`).join("<br>");
+  const header = `---- on ${formatReplyDate(replyTo.quotedDate)} **&quot;${escapeHtml(sender)}&quot;&lt;${escapeHtml(address)}&gt;** wrote ----`;
+  return `<br><br><div>${header}<br>${quotedLines}</div>`;
+};
 const buildSafeAttachmentPath = (userId: string, file: File) => {
   const fileExt = file.name.includes(".") ? file.name.split(".").pop() : "bin";
   const baseName = file.name
@@ -98,7 +128,7 @@ export const EmailComposer = ({ fromAddress: propFromAddress, onClose, replyTo, 
   const [cc, setCc] = useState("");
   const [bcc, setBcc] = useState("");
   const [subject, setSubject] = useState(replyTo?.subject ? `Re: ${replyTo.subject}` : "");
-  const [body, setBody] = useState(initialBody || "");
+  const [body, setBody] = useState(`${initialBody || ""}${buildReplyQuote(replyTo)}`);
   const [sending, setSending] = useState(false);
   const [showCc, setShowCc] = useState(false);
   const [showBcc, setShowBcc] = useState(false);
