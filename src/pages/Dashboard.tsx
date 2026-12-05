@@ -468,7 +468,7 @@ const Dashboard = () => {
     setSelectedEmail(null);
   }, []);
 
-  const handleReply = useCallback((initialBody?: string, targetEmail?: { id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null }) => {
+  const handleReply = useCallback((initialBody?: string, targetEmail?: { id: string; thread_id?: string | null; from_address: string; subject: string; reply_to?: string | null; body_html?: string; body_text?: string; sent_at?: string; received_at?: string; created_at?: string }) => {
     const target = targetEmail || selectedEmail;
     setReplyTarget(target ? {
       id: target.id,
