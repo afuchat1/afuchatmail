@@ -472,7 +472,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
         onSnooze={onBack}
       />
 
-      <div className="flex-1 min-w-0 overflow-y-auto px-3 sm:px-8 py-4 sm:py-6 scroll-smooth-ios">
+      <div className="flex-1 min-w-0 overflow-y-auto px-3 sm:px-8 py-4 pb-24 sm:py-6 sm:pb-24 lg:pb-6 scroll-smooth-ios">
         <h1 className="text-lg sm:text-2xl font-semibold mb-3 sm:mb-6 leading-snug break-words">{email.subject}</h1>
 
         {/* Thread conversation view */}
@@ -754,22 +754,7 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
                             Forward
                           </Button>
                         </div>
-                        {smartReplies.length === 0 && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="gap-1.5 text-primary hover:text-primary -ml-2"
-                            onClick={() => getSmartReplies(
-                              threadEmail.body_text || threadEmail.body_html || "",
-                              email.subject,
-                              threadEmail.from_address
-                            )}
-                            disabled={aiLoading}
-                          >
-                            {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                            Smart Reply
-                          </Button>
-                        )}
+
                       </div>
                     )}
                   </div>
@@ -780,17 +765,28 @@ export const EmailViewer = ({ email, onBack, onReply }: EmailViewerProps) => {
         </div>
       </div>
       <nav aria-label="Email actions" className="lg:hidden fixed bottom-0 inset-x-0 z-50 border-t border-border bg-card/95 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
-        <div className="flex h-14 max-w-lg mx-auto">
-          <Button variant="ghost" className="flex-1 h-full rounded-none gap-2 text-primary font-semibold" onClick={() => onReply()}>
-            <Reply className="h-5 w-5" />
-            Reply
+        <div className="flex h-16 max-w-lg mx-auto">
+          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-muted-foreground font-semibold" onClick={() => {
+            const message = threadEmails[threadEmails.length - 1] || email;
+            getSmartReplies(
+              message.body_text || message.body_html || "",
+              message.subject,
+              message.from_address
+            );
+          }} disabled={aiLoading}>
+            {aiLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Sparkles className="h-5 w-5" />}
+            <span>Smart Reply</span>
           </Button>
-          <Button variant="ghost" className="flex-1 h-full rounded-none gap-2 font-semibold" onClick={() => {
+          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs text-primary font-semibold" onClick={() => onReply()}>
+            <Reply className="h-5 w-5" />
+            <span>Reply</span>
+          </Button>
+          <Button variant="ghost" className="flex-1 h-full rounded-none flex-col gap-1 text-xs font-semibold" onClick={() => {
             const message = threadEmails[threadEmails.length - 1] || email;
             onReply(`\n\n---------- Forwarded message ----------\nFrom: ${message.from_address}\nDate: ${format(new Date(message.sent_at || message.received_at), "PPpp")}\nSubject: ${message.subject}\nTo: ${message.to_addresses?.join(", ") || ""}\n\n${message.body_text || ""}`);
           }}>
             <ArrowRight className="h-5 w-5" />
-            Forward
+            <span>Forward</span>
           </Button>
         </div>
       </nav>
